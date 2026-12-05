@@ -12,9 +12,11 @@ gore and nothing jump-out-and-terrify-you; the art was made for a six-year-old.
 
 ## Playing it
 
-**Online:** <https://bryn1.github.io/boo-knight/> — this is the official play link, and it
-ships with the v1.0.0 release. (If the link does not open yet, the release push is still
-running; the home-network options below work now.)
+**Online (official):** <https://sibbamala.com/noa/> — the family's portfolio host serves
+this repository's built game at that address (owner ruling 2026-12-05, MC 13117; see
+`hosting.yaml`). **Mirror:** <https://bryn1.github.io/boo-knight/> also carries the game.
+(If a link does not open yet, the hosting sync may still be running; the home-network
+options below work now.)
 
 **On your home network**, if the game is being served from a computer in the house:
 
@@ -125,7 +127,21 @@ python3 -m http.server 8080 -d build/web
 ```
 
 `build/` is build output and is not kept in the repository — you make it with the export
-command above. The same commands are the ones the build passes recorded in
+command above. The **published** copy is a committed snapshot of that export at the *repo
+root* (`index.html` + the `index.*` files — exactly the served subset listed in
+[`hosting.yaml`](hosting.yaml)); that is what the family's portfolio host mirrors to
+<https://sibbamala.com/noa/>. After every export, refresh the committed copy and push —
+never hand-edit the root files; `build/web` stays the single source of truth (it is also
+the home-network server's docroot, served byte-identical):
+
+```sh
+# refresh the committed public copy from a fresh export (MC 13117; see hosting.yaml)
+cp build/web/index.html build/web/index.js build/web/index.pck build/web/index.wasm \
+   build/web/index.png build/web/index.icon.png build/web/index.apple-touch-icon.png \
+   build/web/index.audio.worklet.js build/web/index.audio.position.worklet.js .
+```
+
+The same commands are the ones the build passes recorded in
 [`LEDGER.md`](LEDGER.md); the rules live in `godot/src/rules.gd` and the sprite list in
 [`docs/SPRITES.md`](docs/SPRITES.md).
 

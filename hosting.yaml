@@ -1,0 +1,48 @@
+{
+  "_comment": [
+    "vm106 hosting config for boo-knight -- MC 13117. Owner ruling 2026-12-05 verbatim:",
+    "\"host the game on vm106 as sibbamala.com/noa\". Strict JSON: comments live ONLY in this",
+    "_comment array (the vm106 renderer + reconciler use no yaml lib). Schema owner: agent-town",
+    "infra/vm106/repo-visibility-hosting/reconcile.py + DESIGN.md (+ mirror.py); this file",
+    "fills the schema in and never redefines it.",
+    "HOW A STATIC APP IS SERVED (read from the schema owner, not guessed): the reconciler",
+    "clones the PUBLIC repo, secret-scans it, build-gates it (an index.html MUST exist at the",
+    "clone root -- validate-hosting.py enforces the same), then mirrors the SERVED SUBSET into",
+    "the private deploy monorepo at root below; nginx serves that directory at the /<app>/",
+    "location, so root below must state apps/<app>. Only COMMITTED files exist in the clone.",
+    "WHAT IS SERVED: the committed copy of the browser export at the REPO ROOT (index.html +",
+    "index.* assets, listed in mirror.include). build/ is gitignored local build output and",
+    "would therefore never reach the clone -- so the export is copied to the repo root and",
+    "committed after every Godot web export; the reproducible sync line is in README",
+    "\"Building it yourself\". build/web itself stays byte-identical and untouched: it is the",
+    "VM350 home-network server's docroot (systemd boo-knight.service, :8791/:8792).",
+    "PREFIX-SAFETY + CACHE-BUST: the Godot export refs only RELATIVE paths (src=\"index.js\",",
+    "link icons, canvas splash), so it passes reconcile.py prefix_safety behind the /<app>/",
+    "location; the engine fetches index.pck/index.wasm by plain filename from its loader, so",
+    "mirror.py's default cache-bust (?v=<sha> injected into index.html's local refs, mirrored",
+    "bytes only) cannot break it. Known limit: index.pck/index.wasm keep fixed names, so a",
+    "Cloudflare edge revalidation can lag a re-export by up to ~4h (fleet-wide behaviour).",
+    "SERVED SUBSET IS CURATED ON PURPOSE (mirror.py law 1): include lists ONLY the export.",
+    "Source, docs, briefs, tests, tools and the LAN TLS server never ride the public alias."
+  ],
+  "name": "noa",
+  "type": "static",
+  "root": "apps/noa",
+  "title": "Boo Knight",
+  "description": "Spooky-cute 8-bit side-scroller for a six-year-old: a knight in teal armour runs, jumps and swings through levels of cartoon monsters -- no gore, no jump scares. Godot 4 web export, built at home.",
+  "tags": ["game", "platformer", "godot", "kids"],
+  "icon": "🗡️",
+  "mirror": {
+    "include": [
+      "/index.html",
+      "/index.js",
+      "/index.pck",
+      "/index.wasm",
+      "/index.png",
+      "/index.icon.png",
+      "/index.apple-touch-icon.png",
+      "/index.audio.worklet.js",
+      "/index.audio.position.worklet.js"
+    ]
+  }
+}
